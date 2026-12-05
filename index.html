@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carta náutica NI 2027</title>
+<meta name="description" content="Gira académica de puertos del Caribe colombiano 2027 e inscripción a la visita a la Aduana de Ipiales. Negocios Internacionales UNAD.">
+<meta name="theme-color" content="#0f2d44">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icono.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carta NI 2027">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<a class="saltar" href="#inscripcion">Ir a la inscripción</a>
+
+<header class="cabecera">
+  <svg class="rosa-mini" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17" fill="none" stroke="currentColor" stroke-width="1"/><path d="M0 -18 L3.2 0 L0 18 L-3.2 0Z M-18 0 L0 -3.2 L18 0 L0 3.2Z" fill="currentColor" opacity=".9"/><path d="M0 -18 L3.2 0 L-3.2 0Z" fill="#e0709f"/></svg>
+  <div>
+    <h1>Carta náutica NI 2027</h1>
+    <p>Gira académica de puertos del Caribe colombiano, y visita a la Aduana de Ipiales. Agosto de 2027.</p>
+  </div>
+</header>
+
+<section id="mi-cupo" class="mi-cupo" hidden aria-live="polite"></section>
+
+<main class="cuerpo">
+  <section class="ruta" aria-labelledby="t-ruta">
+    <h2 id="t-ruta" class="solo-lectores">La ruta de la gira</h2>
+    <div class="carta" id="carta">
+      <svg id="mapa" class="capa" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg id="rotulos" class="capa capa-sobre" aria-label="Mapa de la ruta de la gira"></svg>
+    </div>
+    <div class="controles">
+      <button type="button" id="recorrer" class="btn btn-ink">Recorrer la ruta</button>
+      <span class="ayuda-mapa">Toca una parada del mapa o de la lista.</span>
+    </div>
+    <ol class="paradas" id="paradas" aria-label="Paradas de la gira"></ol>
+  </section>
+
+  <div class="columna">
+    <article class="ficha" id="ficha" aria-live="polite"></article>
+
+    <section class="costos" aria-labelledby="t-costos">
+      <h2 id="t-costos">Antes de inscribirte</h2>
+      <ul>
+        <li>Encuentro a las <strong>7:00 a. m.</strong> en la sede UNAD de cada ciudad.</li>
+        <li>El bus UNAD hasta el puerto cuesta unos <strong>$65.000 por visita</strong> y se paga cada día por separado.</li>
+        <li>El hotel y el almuerzo corren por cuenta de cada estudiante. La gira <strong>no tiene subvención</strong> de ningún tipo.</li>
+        <li>Vestimenta: camisa o polo blanca, jean azul, y zapatos cerrados o botas.</li>
+        <li>La agenda está sujeta a la confirmación de las terminales portuarias.</li>
+      </ul>
+    </section>
+
+    <section class="inscripcion" id="inscripcion" aria-labelledby="t-insc">
+      <h2 id="t-insc">Inscripción</h2>
+      <div id="estado-insc" class="estado-insc" aria-live="polite"></div>
+      <div id="demo-aviso" class="demo" hidden>Vista previa: esta web aún no está conectada a la base de datos. Lo que escribas aquí no se guarda.</div>
+
+      <h3>1. Sigue la página del programa</h3>
+      <p>Para aspirar a un cupo, sigue la cuenta de Instagram de Negocios Internacionales UNAD y vuelve a esta página.</p>
+      <div class="fila-botones">
+        <a id="btn-ig" class="btn btn-mag" href="#" target="_blank" rel="noopener noreferrer">Abrir Instagram del programa</a>
+        <button type="button" id="btn-ig-ok" class="btn btn-ink" disabled>Ya la sigo, continuar</button>
+      </div>
+
+      <div id="paso-form" hidden>
+        <h3>2. Elige tu opción</h3>
+        <p class="nota">Puedes combinar Ipiales con una opción del Caribe. La gira completa y Solo Santa Marta no se pueden tomar juntas.</p>
+        <div id="listas" class="listas"></div>
+
+        <h3>3. Tus datos</h3>
+        <form id="form" novalidate autocomplete="on">
+          <label>Nombre completo
+            <input name="nombre" type="text" autocomplete="name" required minlength="5" placeholder="Como aparece en tu documento">
+          </label>
+          <label>Cédula
+            <input name="cedula" type="text" inputmode="numeric" autocomplete="off" required pattern="[0-9 .]{5,14}" placeholder="Solo números">
+          </label>
+          <label>Correo institucional
+            <input name="correo" type="email" autocomplete="email" required placeholder="nombre.apellido@unad.edu.co">
+          </label>
+          <label>Celular de WhatsApp
+            <input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required placeholder="3001234567">
+          </label>
+          <label>Semestre o cohorte
+            <input name="cohorte" type="text" required placeholder="Por ejemplo: 7.º semestre">
+          </label>
+          <label>Zona UNAD
+            <select name="zona" required><option value="">Elige tu zona</option></select>
+          </label>
+
+          <details class="legal">
+            <summary>Leer la autorización de tratamiento de datos personales</summary>
+            <div class="legal-texto">
+              <p><strong>Autorización para el tratamiento de datos personales</strong></p>
+              <p>Al marcar la casilla de aceptación y enviar este formulario, autorizo de manera previa, expresa e informada al programa de Negocios Internacionales de la Universidad Nacional Abierta y a Distancia (UNAD), en calidad de responsable del tratamiento, a recolectar, almacenar, usar y consultar mis datos personales (nombre completo, cédula, correo institucional, celular, semestre o cohorte, zona UNAD y opción de gira elegida).</p>
+              <p><strong>Finalidades:</strong> gestionar mi inscripción y los cupos de la Gira Académica de Puertos del Caribe Colombiano 2027 y la visita a la Aduana de Ipiales, administrar la lista de espera, enviarme confirmaciones y avisos por correo y WhatsApp, y generar los reportes internos del programa.</p>
+              <p><strong>Tratamiento por terceros:</strong> mis datos se almacenan en servicios de Google, cuyos servidores pueden estar fuera de Colombia. No se venderán ni se compartirán con terceros ajenos a la gira, salvo obligación legal.</p>
+              <p><strong>Carácter facultativo:</strong> entiendo que entregar mis datos es voluntario, pero sin ellos no es posible inscribirme.</p>
+              <p><strong>Mis derechos:</strong> puedo conocer, actualizar, rectificar y solicitar la supresión de mis datos, revocar esta autorización y presentar quejas ante la Superintendencia de Industria y Comercio, escribiendo a <a href="mailto:negociosiunad@gmail.com">negociosiunad@gmail.com</a>. También puedo consultar la Política de Tratamiento de Datos Personales de la UNAD.</p>
+              <p><strong>Conservación:</strong> los datos se conservarán mientras dure la gira y los trámites posteriores, y luego se eliminarán o anonimizarán.</p>
+            </div>
+          </details>
+          <label class="casilla"><input type="checkbox" name="datos" required> He leído y acepto el tratamiento de mis datos personales.</label>
+
+          <p id="error-form" class="error" role="alert" hidden></p>
+          <button type="submit" id="enviar" class="btn btn-mag btn-grande">Inscribirme</button>
+        </form>
+      </div>
+      <div id="resultados" class="resultados" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="pie">
+  <p>Soporte: <a href="mailto:negociosiunad@gmail.com">negociosiunad@gmail.com</a></p>
+  <p class="instalar">Para tenerla como app: en iPhone, toca Compartir y luego «Agregar a pantalla de inicio». En Android, abre el menú del navegador y elige «Instalar app».</p>
+  <p><a id="exportar" href="#" target="_blank" rel="noopener noreferrer">Exportar a Excel (solo administración)</a></p>
+</footer>
+
+<script src="geo.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
