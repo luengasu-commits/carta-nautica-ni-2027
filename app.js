@@ -175,17 +175,22 @@
     animar(camOf(s.ruta ? VIEWS.caribe : VIEWS.ipiales), s.ruta ? cum[s.rv] : shipDist, ms == null ? 1500 : ms);
   }
 
-  var gira = null, btnGira = $('#recorrer');
-  function pararGira() { if (gira) { clearTimeout(gira); gira = null; } btnGira.textContent = 'Recorrer la ruta'; }
-  function iniciarGira() {
-    if (gira) { pararGira(); return; }
-    btnGira.textContent = 'Detener';
-    var i = 0;
-    (function paso() { seleccionar(i); i++; gira = setTimeout(i < STOPS.length ? paso : pararGira, 4300); })();
-  }
-  btnGira.addEventListener('click', iniciarGira);
-  $('#paradas').addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (b) { pararGira(); seleccionar(+b.dataset.i); if (window.innerWidth < 900) $('#ficha').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); } });
-  rot.addEventListener('click', function (e) { var g = e.target.closest('.parada'); if (g) { pararGira(); seleccionar(+g.getAttribute('data-i')); } });
+  $('#paradas').addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (b) { seleccionar(+b.dataset.i); if (window.innerWidth < 900) $('#ficha').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); } });
+  rot.addEventListener('click', function (e) { var g = e.target.closest('.parada'); if (g) { seleccionar(+g.getAttribute('data-i')); } });
+
+
+  /* ───────── Portada: las tres opciones ───────── */
+  (function () {
+    var info = {
+      IPIALES: 'Visita a la Aduana de Ipiales, en la frontera con Ecuador. Es una salida aparte.',
+      CARIBE: 'Cinco visitas en cinco días: Puerto Brisa, Zona Franca de Santa Marta, Puerto de Barranquilla, Sociedad Portuaria de Cartagena y Contecar.',
+      SANTA_MARTA: 'Solo la visita a la Zona Franca de Santa Marta.'
+    };
+    $('#opciones').innerHTML = Object.keys(C.LISTAS).map(function (k) {
+      var L = C.LISTAS[k];
+      return '<li class="op-card"><h3>' + esc(L.nombre) + '</h3><p class="op-fecha">' + esc(L.fechas) + '</p><p class="op-desc">' + esc(info[k] || '') + '</p><p class="op-cupos">' + L.cupos + ' cupos</p></li>';
+    }).join('');
+  })();
 
   /* ───────── Conexión con Google (o demostración) ───────── */
   function enviar(accion, datos) {

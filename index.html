@@ -16,13 +16,25 @@
 <body>
 <a class="saltar" href="#inscripcion">Ir a la inscripción</a>
 
-<header class="cabecera">
-  <svg class="rosa-mini" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17" fill="none" stroke="currentColor" stroke-width="1"/><path d="M0 -18 L3.2 0 L0 18 L-3.2 0Z M-18 0 L0 -3.2 L18 0 L0 3.2Z" fill="currentColor" opacity=".9"/><path d="M0 -18 L3.2 0 L-3.2 0Z" fill="#e0709f"/></svg>
-  <div>
-    <h1>Carta náutica NI 2027</h1>
-    <p>Gira académica de puertos del Caribe colombiano, y visita a la Aduana de Ipiales. Agosto de 2027.</p>
+<header class="portada">
+  <div class="marca">
+    <svg class="rosa-mini" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17" fill="none" stroke="currentColor" stroke-width="1"/><path d="M0 -18 L3.2 0 L0 18 L-3.2 0Z M-18 0 L0 -3.2 L18 0 L0 3.2Z" fill="currentColor" opacity=".9"/><path d="M0 -18 L3.2 0 L-3.2 0Z" fill="#e0709f"/></svg>
+    <span>Negocios Internacionales UNAD</span>
+  </div>
+  <h1>Carta náutica NI 2027</h1>
+  <p class="lead">Una carta náutica dibuja la ruta que sigue un barco. Esta dibuja la nuestra: una gira académica en agosto de 2027 para ver de cerca cómo se mueve el comercio exterior, desde la frontera de Ipiales hasta los puertos del Caribe colombiano.</p>
+  <p class="sub">Aquí recorres el mapa, lees qué se visita cada día y reservas tu cupo. Los cupos son limitados y se asignan por orden de inscripción.</p>
+  <div class="portada-acciones">
+    <a class="btn btn-mag" href="#inscripcion">Ir a la inscripción</a>
+    <span class="plazo">Inscripción del 1 al 30 de junio de 2027</span>
   </div>
 </header>
+
+<section class="opciones" aria-labelledby="t-opciones">
+  <h2 id="t-opciones" class="solo-lectores">Opciones de la gira</h2>
+  <ul id="opciones" class="opciones-lista"></ul>
+  <p class="opciones-nota">Puedes combinar Ipiales con una opción del Caribe. La gira completa y Solo Santa Marta no se pueden tomar juntas.</p>
+</section>
 
 <section id="mi-cupo" class="mi-cupo" hidden aria-live="polite"></section>
 
@@ -33,14 +45,15 @@
       <svg id="mapa" class="capa" preserveAspectRatio="none" aria-hidden="true"></svg>
       <svg id="rotulos" class="capa capa-sobre" aria-label="Mapa de la ruta de la gira"></svg>
     </div>
-    <div class="controles">
-      <button type="button" id="recorrer" class="btn btn-ink">Recorrer la ruta</button>
-      <span class="ayuda-mapa">Toca una parada del mapa o de la lista.</span>
-    </div>
-    <ol class="paradas" id="paradas" aria-label="Paradas de la gira"></ol>
+    <p class="ayuda-mapa">Toca una parada en el mapa o en la lista.</p>
   </section>
 
   <div class="columna">
+    <section class="lista-paradas" aria-labelledby="t-paradas">
+      <h2 id="t-paradas">Las paradas</h2>
+      <ol class="paradas" id="paradas" aria-label="Paradas de la gira"></ol>
+    </section>
+
     <article class="ficha" id="ficha" aria-live="polite"></article>
 
     <section class="costos" aria-labelledby="t-costos">
