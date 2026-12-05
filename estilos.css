@@ -32,6 +32,16 @@ a { color: var(--magenta); }
 .saltar:focus { left: 8px; top: 8px; }
 :focus-visible { outline: 3px solid var(--magenta); outline-offset: 2px; }
 
+/* Barra superior: siempre visible, con el acceso de administración */
+.barra { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: var(--e2); padding: 10px var(--lado); padding-top: max(10px, env(safe-area-inset-top)); background: #0a2132; color: #eaf2f5; border-bottom: 1px solid rgba(255, 255, 255, .12); }
+.barra-marca { color: #eaf2f5; text-decoration: none; font: italic 600 1.05rem var(--serif); }
+.barra-btn { font: 600 14px var(--sans); color: #fff; background: transparent; border: 1.5px solid rgba(255, 255, 255, .55); border-radius: var(--r-ctrl); padding: 8px 14px; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+.barra-btn:hover { background: rgba(255, 255, 255, .12); }
+
+/* Vista «Mi cupo»: al abrir el enlace del correo solo se muestra el cupo */
+.modo-cupo .portada, .modo-cupo .opciones, .modo-cupo .cuerpo { display: none; }
+.modo-cupo .mi-cupo { min-height: 60vh; }
+
 /* Portada */
 .portada { background: var(--tinta); color: #eaf2f5; padding: max(var(--e3), env(safe-area-inset-top)) var(--lado) 64px; }
 .portada .marca { display: flex; align-items: center; gap: 10px; font: 600 14px var(--sans); color: #b9d0da; margin-bottom: var(--e2); }
@@ -170,8 +180,8 @@ label.casilla input { width: 22px; height: 22px; margin-top: 1px; flex: none; ac
 .res h3 { margin: 0 0 4px; font-size: 1.1rem; }
 .res p { margin: 0 0 8px; font: 15px/1.5 var(--sans); }
 
-.mi-cupo { background: var(--papel); border-bottom: 3px solid var(--tinta); padding: var(--e3) var(--e2); }
-.mi-cupo > div { max-width: 640px; margin: 0 auto; }
+.mi-cupo { padding: var(--e4) var(--lado) var(--e3); }
+.mi-cupo > div { max-width: 640px; margin: 0 auto; background: var(--papel); border-radius: var(--r-card); box-shadow: var(--sombra); padding: var(--e3); }
 .mi-cupo h2 { font-size: 1.5rem; font-style: italic; margin-bottom: var(--e1); }
 .mi-cupo p { font: 16px/1.5 var(--sans); }
 

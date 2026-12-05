@@ -348,7 +348,7 @@
       b.disabled = true;
       API[a](token).catch(fallo).then(function (r) {
         resp.textContent = r.mensaje || '';
-        if (r.ok) $('#acciones').innerHTML = '';
+        if (r.ok) $('#acciones').innerHTML = a === 'liberar' ? '<a class="btn btn-claro" href="./">Ir al inicio</a>' : '';
         else b.disabled = false;
       });
     };
@@ -356,8 +356,8 @@
 
   /* ───────── Arranque ───────── */
   var exp = $('#exportar');
-  if (C.SHEET_ID) exp.href = 'https://docs.google.com/spreadsheets/d/' + C.SHEET_ID + '/export?format=xlsx';
-  else exp.addEventListener('click', function (e) { e.preventDefault(); exp.textContent = 'Para activar la exportación, escribe el ID de la hoja en data.js (SHEET_ID).'; });
+  if (C.SHEET_ID) exp.href = 'https://docs.google.com/spreadsheets/d/' + C.SHEET_ID + '/export?format=xlsx&authuser=' + encodeURIComponent(C.SOPORTE);
+  else exp.addEventListener('click', function (e) { e.preventDefault(); exp.textContent = 'Falta el ID de la hoja'; });
 
   medir();
   if (window.ResizeObserver) new ResizeObserver(function () { medir(); render(); }).observe(carta); else window.addEventListener('resize', function () { medir(); render(); });

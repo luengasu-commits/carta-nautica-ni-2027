@@ -12,9 +12,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Carta NI 2027">
 <link rel="stylesheet" href="estilos.css">
+<script>if (/[?&]t=/.test(location.search)) document.documentElement.classList.add("modo-cupo");</script>
 </head>
 <body>
 <a class="saltar" href="#inscripcion">Ir a la inscripción</a>
+
+<div class="barra">
+  <a class="barra-marca" href="./">Carta náutica NI 2027</a>
+  <a id="exportar" class="barra-btn" href="#" target="_blank" rel="noopener noreferrer" title="Descarga un Excel con todos los inscritos. Pide iniciar sesión con la cuenta administradora.">Exportar Excel</a>
+</div>
 
 <header class="portada">
   <div class="marca">
@@ -131,7 +137,6 @@
 <footer class="pie">
   <p>Soporte: <a href="mailto:negociosiunad@gmail.com">negociosiunad@gmail.com</a></p>
   <p class="instalar">Para tenerla como app: en iPhone, toca Compartir y luego «Agregar a pantalla de inicio». En Android, abre el menú del navegador y elige «Instalar app».</p>
-  <p><a id="exportar" href="#" target="_blank" rel="noopener noreferrer">Exportar a Excel (solo administración)</a></p>
 </footer>
 
 <script src="geo.js"></script>
