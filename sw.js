@@ -1,5 +1,5 @@
 // Guarda lo básico de la web para que abra rápido y sin conexión. Los datos de cupos siempre se piden en línea.
-const VERSION = 'ni2027-v2';
+const VERSION = 'ni2027-v3';
 const BASICO = ['./', 'index.html', 'estilos.css', 'app.js', 'data.js', 'geo.js', 'manifest.webmanifest', 'icono.svg', 'icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(BASICO)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

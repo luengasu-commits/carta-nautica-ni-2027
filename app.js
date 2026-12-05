@@ -181,14 +181,9 @@
 
   /* ───────── Portada: las tres opciones ───────── */
   (function () {
-    var info = {
-      IPIALES: 'Visita a la Aduana de Ipiales, en la frontera con Ecuador. Es una salida aparte.',
-      CARIBE: 'Cinco visitas en cinco días: Puerto Brisa, Zona Franca de Santa Marta, Puerto de Barranquilla, Sociedad Portuaria de Cartagena y Contecar.',
-      SANTA_MARTA: 'Solo la visita a la Zona Franca de Santa Marta.'
-    };
     $('#opciones').innerHTML = Object.keys(C.LISTAS).map(function (k) {
       var L = C.LISTAS[k];
-      return '<li class="op-card"><h3>' + esc(L.nombre) + '</h3><p class="op-fecha">' + esc(L.fechas) + '</p><p class="op-desc">' + esc(info[k] || '') + '</p><p class="op-cupos">' + L.cupos + ' cupos</p></li>';
+      return '<li class="op-card"><h3>' + esc(L.nombre) + '</h3><p class="op-fecha">' + esc(L.fechas) + '</p><p class="op-desc">' + esc(L.ciudad || '') + '</p><p class="op-cupos">' + L.cupos + ' cupos</p></li>';
     }).join('');
   })();
 
@@ -205,7 +200,9 @@
     aceptar: function (t) { return enviar('aceptar', { token: t }); }
   };
   var demo = (function () {
-    var q = new URLSearchParams(location.search), n = { IPIALES: 18, CARIBE: 25, SANTA_MARTA: 12 }, cola = { IPIALES: 0, CARIBE: 3, SANTA_MARTA: 0 };
+    var q = new URLSearchParams(location.search), n = {}, cola = {};
+    Object.keys(C.LISTAS).forEach(function (k) { n[k] = 0; cola[k] = 0; });
+    n.IPIALES = 18; n.BRISA = 25; cola.BRISA = 3;
     function r(x) { return new Promise(function (ok) { setTimeout(function () { ok(x); }, 350); }); }
     return {
       estado: function () {
@@ -222,7 +219,7 @@
       consultar: function (t) {
         var e = { 'demo-confirmado': 'CONFIRMADO', 'demo-cola': 'COLA', 'demo-oferta': 'OFERTA' }[t];
         if (!e) return r({ ok: false, mensaje: 'Este enlace no es válido.' });
-        return r({ ok: true, estado: e, listaNombre: 'Gira completa del Caribe', nombre: 'Camila', puesto: 2, puedeLiberar: true,
+        return r({ ok: true, estado: e, listaNombre: 'Puerto Brisa', nombre: 'Camila', puesto: 2, puedeLiberar: true,
           ofertaVence: new Date(Date.now() + 20 * 3600000).toISOString(), whatsappUrl: 'https://wa.me/573001234567' });
       },
       liberar: function () { return r({ ok: true, mensaje: 'Listo, esto es una demostración: no se cambió nada real.' }); },
@@ -233,14 +230,19 @@
   function fallo() { return { ok: false, mensaje: 'No pudimos conectarnos. Revisa tu internet e intenta de nuevo.' }; }
 
   /* ───────── Inscripción ───────── */
-  var st = { fase: 'ABIERTA', listas: {}, igOk: leer('ni2027_ig') === '1' };
-  var elegidas = { IPIALES: false, CARIBE: false, SANTA_MARTA: false };
+  var st = { fase: 'ABIERTA', listas: {}, igOk: false };
+  var elegidas = {};
+  Object.keys(C.LISTAS).forEach(function (k) { elegidas[k] = false; });
   var fmtFecha = new Intl.DateTimeFormat('es-CO', { dateStyle: 'full', timeStyle: 'short', timeZone: 'America/Bogota' });
 
   $('#btn-ig').href = C.INSTAGRAM_URL;
-  $('#btn-ig').addEventListener('click', function () { setTimeout(function () { $('#btn-ig-ok').disabled = false; }, 400); });
-  if (st.igOk) $('#btn-ig-ok').disabled = false;
-  $('#btn-ig-ok').addEventListener('click', function () { st.igOk = true; guardar('ni2027_ig', '1'); pintarEstado(); });
+  // Paso a paso, cada vez que se abre la página: 1) abrir Instagram, 2) «Ya la sigo», 3) se habilita la inscripción.
+  // Solo se recuerda el paso 1 mientras la pestaña siga abierta, por si el celular recarga la página al volver de Instagram.
+  function guardarSesion(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } }
+  function leerSesion(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  if (leerSesion('ni2027_ig_abierto') === '1') $('#btn-ig-ok').disabled = false;
+  $('#btn-ig').addEventListener('click', function () { guardarSesion('ni2027_ig_abierto', '1'); setTimeout(function () { $('#btn-ig-ok').disabled = false; }, 400); });
+  $('#btn-ig-ok').addEventListener('click', function () { if ($('#btn-ig-ok').disabled) return; st.igOk = true; pintarEstado(); });
   C.ZONAS.forEach(function (z) { var o = document.createElement('option'); o.value = z[0]; o.textContent = z[1]; $('select[name="zona"]').appendChild(o); });
   if (!C.API_URL) $('#demo-aviso').hidden = false;
 
@@ -253,7 +255,6 @@
     } else if (f === 'CERRADA') box.textContent = 'La inscripción cerró el 30 de junio de 2027.';
     else box.textContent = 'Inscripciones abiertas hasta el 30 de junio de 2027. Los cupos se asignan por orden de llegada, y quien llega después queda en cola.';
     $('#paso-form').hidden = !(f === 'ABIERTA' && st.igOk);
-    if (st.igOk) $('#btn-ig-ok').disabled = false;
     pintarListas();
   }
 
@@ -263,7 +264,7 @@
       if (!e) cupos = 'Consultando cupos…';
       else if (e.libres > 0) cupos = e.libres + ' cupos libres de ' + e.cupos;
       else cupos = 'Cupos llenos. Puedes inscribirte y quedar en la cola (hoy hay ' + e.cola + ').';
-      return '<button type="button" class="opcion" data-k="' + k + '" data-tipo="' + (k === 'IPIALES' ? 'check' : 'radio') + '" aria-pressed="' + elegidas[k] + '">' +
+      return '<button type="button" class="opcion" data-k="' + k + '" data-tipo="check" aria-pressed="' + elegidas[k] + '">' +
         '<span class="marca"></span><span><strong>' + esc(L.nombre) + '</strong><span class="det">' + esc(L.fechas) + '</span>' +
         '<span class="cupos' + (e && e.libres <= 0 ? ' lleno' : '') + '">' + esc(cupos) + '</span></span></button>';
     }).join('');
@@ -273,8 +274,6 @@
     var b = e.target.closest('.opcion'); if (!b) return;
     var k = b.dataset.k;
     elegidas[k] = !elegidas[k];
-    if (elegidas[k] && k === 'CARIBE') elegidas.SANTA_MARTA = false;
-    if (elegidas[k] && k === 'SANTA_MARTA') elegidas.CARIBE = false;
     pintarListas();
   });
 
@@ -290,7 +289,7 @@
     function mal(m) { err.textContent = m; err.hidden = false; }
     err.hidden = true;
     var lista = Object.keys(elegidas).filter(function (k) { return elegidas[k]; });
-    if (!lista.length) return mal('Elige al menos una opción de inscripción.');
+    if (!lista.length) return mal('Elige al menos un puerto.');
     if (!f.checkValidity()) { f.reportValidity(); return; }
     if (!/^[^@\s]+@unad\.edu\.co$/i.test(f.correo.value.trim())) return mal('Usa tu correo institucional, que termina en @unad.edu.co.');
     if (!f.datos.checked) return mal('Debes aceptar el tratamiento de datos personales.');

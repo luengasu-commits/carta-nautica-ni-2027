@@ -11,10 +11,14 @@ window.APP_CONFIG = {
   CIERRE: '2027-06-30T23:59:59-05:00',
   LIMITE_LIBERAR: '2027-06-22T23:59:59-05:00',
   LISTAS: {
-    IPIALES: { nombre: 'Ipiales (Aduana)', fechas: '12 y 13 de agosto de 2027', cupos: 25 },
-    CARIBE: { nombre: 'Gira completa del Caribe', fechas: '23 al 27 de agosto de 2027', cupos: 25 },
-    SANTA_MARTA: { nombre: 'Solo Santa Marta', fechas: '24 de agosto de 2027', cupos: 20 }
+    IPIALES: { nombre: 'Aduana de Ipiales', ciudad: 'Ipiales, Nariño', fechas: '12 y 13 de agosto de 2027', cupos: 25 },
+    BRISA: { nombre: 'Puerto Brisa', ciudad: 'Dibulla, La Guajira', fechas: '23 de agosto de 2027', cupos: 25 },
+    SANTA_MARTA: { nombre: 'Zona Franca de Santa Marta', ciudad: 'Santa Marta, Magdalena', fechas: '24 de agosto de 2027', cupos: 20 },
+    BARRANQUILLA: { nombre: 'Puerto de Barranquilla', ciudad: 'Barranquilla, Atlántico', fechas: '25 de agosto de 2027', cupos: 25 },
+    SPRC: { nombre: 'Sociedad Portuaria de Cartagena', ciudad: 'Cartagena, Bolívar', fechas: '26 de agosto de 2027', cupos: 25 },
+    CONTECAR: { nombre: 'Contecar', ciudad: 'Cartagena, Bolívar', fechas: '27 de agosto de 2027', cupos: 25 }
   },
+
   ZONAS: [
     ['ZAO', 'Amazonía Orinoquía (ZAO)'], ['ZCAR', 'Caribe (ZCAR)'], ['ZCBC', 'Centro Bogotá Cundinamarca (ZCBC)'],
     ['ZCBOY', 'Centro Boyacá (ZCBOY)'], ['ZCORI', 'Centro Oriente (ZCORI)'], ['ZCSUR', 'Centro Sur (ZCSUR)'],
