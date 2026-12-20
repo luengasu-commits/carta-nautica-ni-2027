@@ -24,20 +24,22 @@
   for (var i = 1; i < rutaPx.length; i++) cum.push(cum[i - 1] + Math.hypot(rutaPx[i][0] - rutaPx[i - 1][0], rutaPx[i][1] - rutaPx[i - 1][1]));
   var total = cum[cum.length - 1];
 
-  var halos = [[96, '#8fb7c6', .45], [62, '#b4d0da', .7], [30, '#d6e6ea', .95]].map(function (h) {
+  var halos = [[96, '#86adc8', .45], [62, '#b2cde0', .7], [30, '#d8e6f0', .95]].map(function (h) {
     return ['costaCaribe', 'costaPacifico'].map(function (k) {
       return '<polyline points="' + pts(G[k]) + '" fill="none" stroke="' + h[1] + '" stroke-opacity="' + h[2] + '" stroke-width="' + h[0] + '" stroke-linecap="round" stroke-linejoin="round"/>';
     }).join('');
   }).join('');
   mapa.innerHTML = halos +
-    '<polygon points="' + pts(contorno) + '" fill="#ebddb0" stroke="#0f2d44" stroke-width="1.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
-    '<polyline points="' + pts(RUTA) + '" fill="none" stroke="#b0185c" stroke-opacity=".5" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
-    '<polyline id="ruta-hecha" points="" fill="none" stroke="#b0185c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+    '<polygon points="' + pts(contorno) + '" fill="#f3e0b5" stroke="#083a5a" stroke-width="1.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+    '<polyline points="' + pts(RUTA) + '" fill="none" stroke="#094770" stroke-opacity=".55" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+    '<polyline id="ruta-hecha" points="" fill="none" stroke="#E07B1A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
   var rutaHecha = $('#ruta-hecha');
 
-  var VIEWS = { general: { lon: -72.9, lat: 4.3, w: 15.4 }, caribe: { lon: -74.35, lat: 10.6, w: 4.7 }, ipiales: { lon: -77.35, lat: 1.0, w: 3.4 } };
+  var VIEWS = { general: { lon: -72.9, lat: 4.3, w: 15.4 }, caribe: { lon: -74.35, lat: 10.6, w: 4.7 }, ipiales: { lon: -77.35, lat: 1.0, w: 3.4 }, vuelo: { lon: -73.8, lat: 5.9, w: 13.6 } };
   function camOf(v) { var c = proj(v.lon, v.lat); return { cx: c[0], cy: c[1], w: v.w * K }; }
-  var cam = camOf(VIEWS.general), shipDist = 0, sel = 1, animId = 0, W = 400, H = 480;
+  var cam = camOf(VIEWS.general), hecha = 0, sel = 1, actual = null, animId = 0, W = 400, H = 480;
+  var vuelo = null, onda = null; // flecha en vuelo y destello de llegada
+  var NAR = '#E07B1A', AMA = '#F9C803', AZUL = '#083a5a', ONDA_MS = 1400;
 
   function medir() { W = carta.clientWidth || 400; H = carta.clientHeight || 480; rot.setAttribute('viewBox', '0 0 ' + W + ' ' + H); }
 
@@ -48,6 +50,21 @@
         var t = cum[j] === cum[j - 1] ? 0 : (d - cum[j - 1]) / (cum[j] - cum[j - 1]);
         var a = rutaPx[j - 1], b = rutaPx[j];
         return { x: lerp(a[0], b[0], t), y: lerp(a[1], b[1], t), dx: b[0] - a[0], dy: b[1] - a[1], seg: j };
+      }
+    }
+  }
+
+  function trazo(pts) {
+    var c = [0];
+    for (var j = 1; j < pts.length; j++) c.push(c[j - 1] + Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]));
+    return { pts: pts, cum: c, len: c[c.length - 1], t: 0 };
+  }
+  function puntoVuelo(v, t) {
+    var d = v.len * t;
+    for (var j = 1; j < v.cum.length; j++) {
+      if (d <= v.cum[j] || j === v.cum.length - 1) {
+        var l = v.cum[j] - v.cum[j - 1], u = l ? (d - v.cum[j - 1]) / l : 0, a = v.pts[j - 1], b = v.pts[j];
+        return { x: lerp(a[0], b[0], u), y: lerp(a[1], b[1], u), dx: b[0] - a[0], dy: b[1] - a[1], k: j };
       }
     }
   }
@@ -65,7 +82,7 @@
     function sy(y) { return (y - vb.y) * s; }
 
     // Parte recorrida de la ruta
-    var p = posRuta(shipDist), recorrido = [];
+    var p = posRuta(hecha), recorrido = [];
     for (var j = 0; j < p.seg; j++) recorrido.push(rutaPx[j][0].toFixed(1) + ',' + rutaPx[j][1].toFixed(1));
     recorrido.push(p.x.toFixed(1) + ',' + p.y.toFixed(1));
     rutaHecha.setAttribute('points', recorrido.join(' '));
@@ -76,12 +93,12 @@
     var lonMin = LON0 + vb.x / K, lonMax = lonMin + wdeg, latMax = LAT0 - vb.y / K, latMin = latMax - vb.h / K;
     for (var lo = Math.ceil(lonMin / paso) * paso; lo <= lonMax; lo += paso) {
       var x = sx((lo - LON0) * K);
-      o += '<line x1="' + x.toFixed(1) + '" y1="0" x2="' + x.toFixed(1) + '" y2="' + H + '" stroke="#0f2d44" stroke-opacity=".13" stroke-width=".8"/>' +
+      o += '<line x1="' + x.toFixed(1) + '" y1="0" x2="' + x.toFixed(1) + '" y2="' + H + '" stroke="#083a5a" stroke-opacity=".13" stroke-width=".8"/>' +
         '<text class="t-marca" x="' + (x + 3).toFixed(1) + '" y="19">' + fmtGrado(lo, 'E', 'O') + '</text>';
     }
     for (var la = Math.ceil(latMin / paso) * paso; la <= latMax; la += paso) {
       var y = sy((LAT0 - la) * K);
-      o += '<line x1="0" y1="' + y.toFixed(1) + '" x2="' + W + '" y2="' + y.toFixed(1) + '" stroke="#0f2d44" stroke-opacity=".13" stroke-width=".8"/>' +
+      o += '<line x1="0" y1="' + y.toFixed(1) + '" x2="' + W + '" y2="' + y.toFixed(1) + '" stroke="#083a5a" stroke-opacity=".13" stroke-width=".8"/>' +
         '<text class="t-marca" x="11" y="' + (y - 3).toFixed(1) + '">' + fmtGrado(la, 'N', 'S') + '</text>';
     }
     // Rótulos de mares y países
@@ -97,71 +114,97 @@
       if (x < -20 || x > W + 20 || y < -20 || y > H + 20) return;
       var act = i === sel;
       o += '<g class="parada" data-i="' + i + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="16" fill="transparent"/>';
-      if (act) o += '<circle class="pulso" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="9" fill="#b0185c" fill-opacity=".45"/>';
-      o += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (act ? 7.5 : 5.5) + '" fill="' + (act ? '#b0185c' : '#fff') + '" stroke="#b0185c" stroke-width="2.4"/>';
+      if (act) o += '<circle class="pulso" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="9" fill="#E07B1A" fill-opacity=".45"/>';
+      o += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (act ? 7.5 : 5.5) + '" fill="' + (act ? '#E07B1A' : '#fff') + '" stroke="#E07B1A" stroke-width="2.4"/>';
       if (act || ppg >= 55) {
         o += '<text class="t-parada' + (act ? ' sel' : '') + '" x="' + (x + st.etiqueta.dx).toFixed(1) + '" y="' + (y + st.etiqueta.dy).toFixed(1) + '" text-anchor="' + st.etiqueta.ancla + '">' + esc(st.rotulo || st.titulo) + '</text>';
       }
       o += '</g>';
     });
-    // Barco
-    if (STOPS[sel].ruta) {
-      var bx = sx(p.x) - 6, by = sy(p.y) - 15, dx = p.dx, dy = p.dy, esp = dx < 0 ? -1 : 1;
-      var ang = Math.atan2(dy, dx * esp) * 180 / Math.PI;
-      o += '<g transform="translate(' + bx.toFixed(1) + ' ' + by.toFixed(1) + ') rotate(' + ang.toFixed(1) + ') scale(' + esp + ' 1)">' +
-        '<path d="M-15 -1 L15 -1 L11 7 L-12 7 Z" fill="#0f2d44" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>' +
-        '<rect x="-3" y="-8" width="9" height="7" fill="#b0185c" stroke="#fff" stroke-width="1.2"/>' +
-        '<rect x="-12" y="-6" width="6" height="5" fill="#a87a1f" stroke="#fff" stroke-width="1"/></g>';
+    // Flecha que sale del puerto de origen hacia el siguiente
+    if (vuelo) {
+      var q = puntoVuelo(vuelo, vuelo.t), tr = [];
+      for (var k = 0; k < q.k; k++) tr.push(sx(vuelo.pts[k][0]).toFixed(1) + ',' + sy(vuelo.pts[k][1]).toFixed(1));
+      tr.push(sx(q.x).toFixed(1) + ',' + sy(q.y).toFixed(1));
+      var ang = Math.atan2(q.dy, q.dx) * 180 / Math.PI;
+      o += '<polyline points="' + tr.join(' ') + '" fill="none" stroke="' + NAR + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<g transform="translate(' + sx(q.x).toFixed(1) + ' ' + sy(q.y).toFixed(1) + ') rotate(' + ang.toFixed(1) + ')">' +
+        '<path d="M14 0 L-9 -10 L-4 0 L-9 10 Z" fill="' + NAR + '" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g>';
+    }
+    // Destello en ondas al llegar al puerto
+    if (onda) {
+      var edad = performance.now() - onda.t0, ox = sx(onda.x).toFixed(1), oy = sy(onda.y).toFixed(1);
+      if (edad < ONDA_MS) {
+        var f = Math.min(1, edad / 380);
+        o += '<circle cx="' + ox + '" cy="' + oy + '" r="' + (9 + 16 * f).toFixed(1) + '" fill="' + AMA + '" fill-opacity="' + (0.55 * (1 - edad / ONDA_MS)).toFixed(2) + '"/>';
+        for (var w = 0; w < 3; w++) {
+          var a = (edad - w * 230) / 1000;
+          if (a > 0 && a < 1) o += '<circle cx="' + ox + '" cy="' + oy + '" r="' + (8 + a * 58).toFixed(1) + '" fill="none" stroke="' + NAR + '" stroke-width="' + (4.2 * (1 - a) + .6).toFixed(1) + '" stroke-opacity="' + (0.95 * (1 - a)).toFixed(2) + '"/>';
+        }
+      }
     }
     // Rosa de los vientos
-    o += '<g transform="translate(' + (W - 38) + ' 62)" fill="#0f2d44"><circle r="21" fill="rgba(251,253,253,.7)" stroke="#0f2d44" stroke-width="1"/>' +
-      '<path d="M0 -20 L4 0 L0 20 L-4 0Z M-20 0 L0 -4 L20 0 L0 4Z" opacity=".85"/><path d="M0 -20 L4 0 L-4 0Z" fill="#b0185c"/>' +
+    o += '<g transform="translate(' + (W - 38) + ' 62)" fill="#083a5a"><circle r="21" fill="rgba(251,253,253,.7)" stroke="#083a5a" stroke-width="1"/>' +
+      '<path d="M0 -20 L4 0 L0 20 L-4 0Z M-20 0 L0 -4 L20 0 L0 4Z" opacity=".85"/><path d="M0 -20 L4 0 L-4 0Z" fill="#E07B1A"/>' +
       '<text x="0" y="-25" text-anchor="middle" style="font:700 11px Georgia,serif">N</text></g>';
     rot.innerHTML = o;
   }
 
-  function animar(aCam, aBarco, ms) {
-    var id = ++animId;
-    if (reduce || ms <= 0) { cam = aCam; shipDist = aBarco; render(); return; }
-    var de = { cx: cam.cx, cy: cam.cy, w: cam.w }, deB = shipDist, t0 = performance.now();
+  function fac(u) { return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+  function mezcla(a, b, e) { return { cx: lerp(a.cx, b.cx, e), cy: lerp(a.cy, b.cy, e), w: a.w * Math.pow(b.w / a.w, e) }; }
+  function posParada(st) { return st.ruta ? rutaPx[st.rv] : proj(st.lon, st.lat); }
+
+  // Mueve la cámara y lanza la flecha desde el puerto de origen (de) hasta el de destino (a)
+  function viajar(de, a, ms) {
+    var id = ++animId, sA = STOPS[a], camA = camOf(sA.ruta ? VIEWS.caribe : VIEWS.ipiales);
+    var hechaA = sA.ruta ? cum[sA.rv] : 0;
+    vuelo = null; onda = null;
+    if (reduce || ms <= 0) { cam = camA; hecha = hechaA; render(); return; }
+    var camD = { cx: cam.cx, cy: cam.cy, w: cam.w }, t0 = performance.now();
+    if (de == null || de === a) {
+      hecha = hechaA;
+      (function paso(t) {
+        if (id !== animId) return;
+        var u = Math.min(1, (t - t0) / ms);
+        cam = mezcla(camD, camA, fac(u)); render();
+        if (u < 1) requestAnimationFrame(paso);
+      })(t0);
+      return;
+    }
+    var sD = STOPS[de], ambas = sD.ruta && sA.ruta, camG = camOf(VIEWS.vuelo), dur = ambas ? ms : ms * 1.8;
+    var pts = ambas ? (de < a ? rutaPx.slice(sD.rv, sA.rv + 1) : rutaPx.slice(sA.rv, sD.rv + 1).reverse()) : [posParada(sD), posParada(sA)];
+    hecha = sD.ruta ? cum[sD.rv] : 0;
+    vuelo = trazo(pts);
     (function paso(t) {
       if (id !== animId) return;
-      var u = Math.min(1, (t - t0) / ms), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-      cam = { cx: lerp(de.cx, aCam.cx, e), cy: lerp(de.cy, aCam.cy, e), w: de.w * Math.pow(aCam.w / de.w, e) };
-      shipDist = lerp(deB, aBarco, e);
+      var u = Math.min(1, (t - t0) / dur), te;
+      if (ambas) { cam = mezcla(camD, camA, fac(u)); te = fac(Math.min(1, Math.max(0, (u - .05) / .85))); }
+      else {
+        cam = u < .3 ? mezcla(camD, camG, fac(u / .3)) : u < .7 ? camG : mezcla(camG, camA, fac((u - .7) / .3));
+        te = fac(Math.min(1, Math.max(0, (u - .25) / .5)));
+      }
+      if (vuelo) {
+        vuelo.t = te;
+        if (te >= 1) { var fin = pts[pts.length - 1]; hecha = hechaA; vuelo = null; onda = { x: fin[0], y: fin[1], t0: t }; }
+      }
       render();
-      if (u < 1) requestAnimationFrame(paso);
+      if (u < 1 || (onda && t - onda.t0 < ONDA_MS)) requestAnimationFrame(paso); else { onda = null; render(); }
     })(t0);
   }
 
   /* ───────── Fichas y lista de paradas ───────── */
-  function ilustracion(i) {
-    var colores = ['#b0185c', '#a87a1f', '#3c5d70', '#b0185c', '#a87a1f', '#3c5d70'];
-    var cont = '';
-    for (var f = 0; f < 3; f++) for (var c = 0; c < 6; c++) cont += '<rect x="' + (214 + c * 30) + '" y="' + (166 - f * 17) + '" width="27" height="15" fill="' + colores[(c + f + i) % 6] + '" stroke="#0f2d44" stroke-width="1"/>';
-    return '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustración náutica de un puerto con grúa y buque de contenedores">' +
-      '<defs><linearGradient id="cielo' + i + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf2f4"/><stop offset="1" stop-color="#cfe0e5"/></linearGradient></defs>' +
-      '<rect width="640" height="360" fill="url(#cielo' + i + ')"/><rect y="215" width="640" height="145" fill="#8fb7c6"/>' +
-      '<path d="M0 240 Q40 232 80 240 T160 240 T240 240 T320 240 T400 240 T480 240 T560 240 T640 240" fill="none" stroke="#d6e6ea" stroke-width="2"/>' +
-      '<path d="M0 270 Q40 262 80 270 T160 270 T240 270 T320 270 T400 270 T480 270 T560 270 T640 270" fill="none" stroke="#d6e6ea" stroke-width="2" opacity=".7"/>' +
-      '<path d="M0 305 Q40 297 80 305 T160 305 T240 305 T320 305 T400 305 T480 305 T560 305 T640 305" fill="none" stroke="#d6e6ea" stroke-width="2" opacity=".5"/>' +
-      '<path d="M190 182 L450 182 L425 218 L215 218 Z" fill="#0f2d44"/>' + cont +
-      '<rect x="420" y="110" width="22" height="72" fill="#3c5d70"/><rect x="414" y="100" width="34" height="14" fill="#0f2d44"/>' +
-      '<g stroke="#0f2d44" stroke-width="5" fill="none" stroke-linecap="square"><path d="M92 218 V82 H250"/><path d="M92 82 L60 82"/><path d="M130 218 V82"/><path d="M92 120 H130"/></g>' +
-      '<path d="M230 82 V150" stroke="#b0185c" stroke-width="3"/><rect x="220" y="150" width="20" height="12" fill="#b0185c"/></svg>';
-  }
-
   function renderFicha() {
     var s = STOPS[sel], el = $('#ficha');
     el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra');
-    el.innerHTML = '<figure><div class="foto">' + (s.foto ? '<img alt="' + esc(s.titulo) + '" src="' + esc(s.foto) + '" loading="lazy" referrerpolicy="no-referrer">' : ilustracion(sel)) + '</div>' +
-      (s.foto ? '<figcaption>Foto: ' + esc(s.credito) + '</figcaption>' : '') + '</figure>' +
+    el.innerHTML = (s.foto ? '<figure><div class="foto"><img alt="' + esc(s.titulo + ', ' + s.ciudad) + '" src="' + esc(s.foto) + '" decoding="async"' + (s.enfoque ? ' style="object-position:' + esc(s.enfoque) + '"' : '') + '></div></figure>' : '') +
       '<div class="texto"><p class="fecha">' + esc(s.fecha) + '</p><h2>' + esc(s.titulo) + '</h2><p class="ciudad">' + esc(s.ciudad) + '</p>' +
       '<p>' + esc(s.desc) + '</p><dl><dt>Encuentro</dt><dd>7:00 a. m., ' + esc(s.encuentro) + '</dd><dt>Bus UNAD</dt><dd>Unos $65.000 por visita</dd>' +
       '<dt>Hotel y almuerzo</dt><dd>Por cuenta de cada estudiante</dd></dl></div>';
     var img = $('img', el);
-    if (img) img.addEventListener('error', function () { $('.foto', el).innerHTML = ilustracion(sel); var c = $('figcaption', el); if (c) c.remove(); });
+    if (img) img.addEventListener('error', function () { var f = $('figure', el); if (f) f.remove(); });
   }
+
+  STOPS.forEach(function (st) { if (st.foto) { var im = new Image(); im.src = st.foto; } }); // carga todas las fotos de una vez
 
   function renderLista() {
     $('#paradas').innerHTML = STOPS.map(function (s, i) {
@@ -170,9 +213,8 @@
   }
 
   function seleccionar(i, ms) {
-    sel = i; renderFicha(); renderLista();
-    var s = STOPS[i];
-    animar(camOf(s.ruta ? VIEWS.caribe : VIEWS.ipiales), s.ruta ? cum[s.rv] : shipDist, ms == null ? 1500 : ms);
+    var de = actual; actual = i; sel = i; renderFicha(); renderLista();
+    viajar(de, i, ms == null ? 1500 : ms);
   }
 
   $('#paradas').addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (b) { seleccionar(+b.dataset.i); if (window.innerWidth < 900) $('#ficha').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); } });

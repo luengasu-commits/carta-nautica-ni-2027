@@ -27,51 +27,51 @@ window.APP_CONFIG = {
 };
 
 /* ───────── Paradas (en orden de fecha) ─────────
-   foto:    dirección de una imagen libre (o '' para usar la ilustración náutica)
-   credito: autor y licencia, se muestra bajo la foto
-   Para cambiar una foto, edita solo esas dos líneas.                              */
+   foto:    nombre del archivo de la foto de ese puerto (va en la misma carpeta que index.html)
+   enfoque: (opcional) qué parte de la foto se ve al recortarla, por ejemplo '66% 50%'
+   Para cambiar una foto, reemplaza el archivo o edita solo la línea foto.                              */
 window.PARADAS = [
   {
     id: 'ipiales', ruta: false, titulo: 'Aduana de Ipiales', ciudad: 'Ipiales, Nariño', encuentro: 'Sede UNAD en Ipiales',
     fecha: 'Jueves 12 y viernes 13 de agosto de 2027', corta: '12 y 13 ago', lon: -77.64, lat: 0.83,
     rotulo: 'Aduana de Ipiales', etiqueta: { dx: 12, dy: -12, ancla: 'start' },
     desc: 'En el puente de Rumichaca, Colombia termina y Ecuador empieza. La visita muestra de cerca cómo una frontera controla, registra y deja pasar la carga que mueve el comercio andino. Es una salida aparte, con inscripción propia.',
-    foto: '', credito: ''
+    foto: 'foto-ipiales.jpg'
   },
   {
     id: 'brisa', ruta: true, rv: 0, titulo: 'Puerto Brisa', ciudad: 'Dibulla, La Guajira', encuentro: 'Sede UNAD en La Guajira',
     fecha: 'Lunes 23 de agosto de 2027', corta: '23 ago', lon: -73.35, lat: 11.30,
     rotulo: 'Puerto Brisa', etiqueta: { dx: 12, dy: 25, ancla: 'start' },
     desc: 'Puerto multipropósito sobre la costa de La Guajira, pensado para mover carga a granel y carga general. Es el primer escalón de la ruta, donde el Caribe colombiano se asoma al mar abierto.',
-    foto: '', credito: ''
+    foto: 'foto-brisa.jpg'
   },
   {
     id: 'santamarta', ruta: true, rv: 2, titulo: 'Zona Franca de Santa Marta', ciudad: 'Santa Marta, Magdalena', encuentro: 'Sede UNAD en Santa Marta',
     fecha: 'Martes 24 de agosto de 2027', corta: '24 ago', lon: -74.22, lat: 11.27,
     rotulo: 'Santa Marta', etiqueta: { dx: 0, dy: -15, ancla: 'middle' },
     desc: 'Un recinto donde las empresas producen y almacenan con beneficios tributarios y aduaneros. La visita muestra cómo una zona franca conecta a la industria con el puerto y con los mercados externos.',
-    foto: '', credito: ''
+    foto: 'foto-santa-marta.jpg'
   },
   {
     id: 'barranquilla', ruta: true, rv: 4, titulo: 'Puerto de Barranquilla', ciudad: 'Barranquilla, Atlántico', encuentro: 'Sede UNAD en Barranquilla',
     fecha: 'Miércoles 25 de agosto de 2027', corta: '25 ago', lon: -74.85, lat: 11.12,
     rotulo: 'Barranquilla', etiqueta: { dx: -10, dy: -12, ancla: 'end' },
     desc: 'Puerto fluvial y marítimo junto a la desembocadura del río Magdalena. Por aquí entra y sale carga de buena parte del país, y la ciudad se ganó el apodo de Puerta de Oro de Colombia.',
-    foto: '', credito: ''
+    foto: 'foto-barranquilla.jpg', enfoque: '66% 50%'
   },
   {
     id: 'sprc', ruta: true, rv: 6, titulo: 'Sociedad Portuaria Regional de Cartagena', ciudad: 'Cartagena, Bolívar', encuentro: 'Sede UNAD en Cartagena',
     fecha: 'Jueves 26 de agosto de 2027', corta: '26 ago', lon: -75.56, lat: 10.42,
     rotulo: 'Cartagena (SPRC)', etiqueta: { dx: 12, dy: -6, ancla: 'start' },
     desc: 'Terminal de contenedores en la bahía de Cartagena, de las más activas del Caribe colombiano. Se ven de cerca las grúas, los patios y el recorrido de un contenedor desde el buque hasta el camión.',
-    foto: '', credito: ''
+    foto: 'foto-sprc.jpg'
   },
   {
     id: 'contecar', ruta: true, rv: 7, titulo: 'Contecar', ciudad: 'Cartagena, Bolívar', encuentro: 'Sede UNAD en Cartagena',
     fecha: 'Viernes 27 de agosto de 2027', corta: '27 ago', lon: -75.50, lat: 10.29,
     rotulo: 'Contecar', etiqueta: { dx: 12, dy: 18, ancla: 'start' },
     desc: 'Terminal de contenedores en la zona industrial de Mamonal, también en la bahía de Cartagena. Cierra la gira y permite comparar su operación con la del terminal vecino.',
-    foto: '', credito: ''
+    foto: 'foto-contecar.jpg'
   }
 ];
 
