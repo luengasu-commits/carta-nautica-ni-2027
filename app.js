@@ -274,8 +274,7 @@
 
   /* ───────── Inscripción ───────── */
   var st = { fase: 'ABIERTA', listas: {}, igOk: false };
-  var elegidas = {};
-  Object.keys(C.LISTAS).forEach(function (k) { elegidas[k] = false; });
+  var elegida = null; // un solo puerto por estudiante
   var fmtFecha = new Intl.DateTimeFormat('es-CO', { dateStyle: 'full', timeStyle: 'short', timeZone: 'America/Bogota' });
 
   $('#btn-ig').href = C.INSTAGRAM_URL;
@@ -296,7 +295,7 @@
       var dias = Math.max(1, Math.ceil((new Date(C.APERTURA) - new Date()) / 864e5));
       box.textContent = 'La inscripción abre el 1 de junio de 2027. Faltan ' + dias + ' días.';
     } else if (f === 'CERRADA') box.textContent = 'La inscripción cerró el 30 de junio de 2027.';
-    else box.textContent = 'Inscripciones abiertas desde el 1 hasta el 30 de junio de 2027. Los cupos se asignan por orden de llegada, y quien llega después queda en cola.';
+    else box.textContent = 'Inscripciones abiertas desde el 1 hasta el 30 de junio de 2027. Solo puedes inscribirte en un puerto. Los cupos se asignan por orden de llegada, y quien llega después queda en cola.';
     $('#paso-form').hidden = !(f === 'ABIERTA' && st.igOk);
     pintarListas();
   }
@@ -307,7 +306,7 @@
       if (!e) cupos = 'Consultando cupos…';
       else if (e.libres > 0) cupos = e.libres + ' cupos libres de ' + e.cupos;
       else cupos = 'Cupos llenos. Puedes inscribirte y quedar en la cola (hoy hay ' + e.cola + ').';
-      return '<button type="button" class="opcion" data-k="' + k + '" data-tipo="check" aria-pressed="' + elegidas[k] + '">' +
+      return '<button type="button" class="opcion" role="radio" data-k="' + k + '" aria-checked="' + (elegida === k) + '">' +
         '<span class="marca"></span><span><strong>' + esc(L.nombre) + '</strong><span class="det">' + esc(L.fechas) + '</span>' +
         '<span class="cupos' + (e && e.libres <= 0 ? ' lleno' : '') + '">' + esc(cupos) + '</span></span></button>';
     }).join('');
@@ -315,8 +314,7 @@
 
   $('#listas').addEventListener('click', function (e) {
     var b = e.target.closest('.opcion'); if (!b) return;
-    var k = b.dataset.k;
-    elegidas[k] = !elegidas[k];
+    elegida = b.dataset.k;
     pintarListas();
   });
 
@@ -331,8 +329,8 @@
     var f = ev.target, err = $('#error-form'), btn = $('#enviar');
     function mal(m) { err.textContent = m; err.hidden = false; }
     err.hidden = true;
-    var lista = Object.keys(elegidas).filter(function (k) { return elegidas[k]; });
-    if (!lista.length) return mal('Elige al menos un puerto.');
+    if (!elegida) return mal('Elige el puerto al que quieres ir.');
+    var lista = [elegida];
     if (!f.checkValidity()) { f.reportValidity(); return; }
     if (!/^[^@\s]+@unad\.edu\.co$/i.test(f.correo.value.trim())) return mal('Usa tu correo institucional, que termina en @unad.edu.co.');
     if (!f.datos.checked) return mal('Debes aceptar el tratamiento de datos personales.');

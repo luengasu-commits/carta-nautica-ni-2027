@@ -37,6 +37,7 @@
   </nav>
 </div>
 
+<div class="inicio">
 <header class="portada">
   <p class="etiqueta etq">Negocios Internacionales UNAD · 2027</p>
   <h1 aria-label="Gira académica Negocios Internacionales 2027 UNAD">
@@ -46,7 +47,7 @@
     <span class="rev" aria-hidden="true"><span style="--i:3">2027 <span class="unad">UNAD</span></span></span>
   </h1>
   <p class="lead gris">Una carta náutica dibuja la ruta que sigue un barco. Esta dibuja la nuestra: una gira académica para ver de cerca cómo se mueve el comercio exterior, desde la frontera de Ipiales hasta los puertos del Caribe.</p>
-  <p class="sub">Aquí recorres el mapa, lees qué se visita cada día y reservas tu cupo. Los cupos son limitados y se asignan por orden de inscripción.</p>
+  <p class="sub">Aquí recorres el mapa, lees qué se visita cada día y reservas tu cupo en el puerto que elijas. Cada estudiante se inscribe en un solo puerto, y los cupos, que son limitados, se asignan por orden de inscripción.</p>
   <div class="portada-acciones">
     <a class="btn btn-mag" href="#inscripcion">Ir a la inscripción</a>
     <span class="plazo etq">Inscripción del 1 al 30 de junio de 2027</span>
@@ -56,8 +57,9 @@
 <section class="opciones" aria-labelledby="t-opciones">
   <h2 id="t-opciones" class="solo-lectores">Opciones de la gira</h2>
   <ul id="opciones" class="opciones-lista"></ul>
-  <p class="opciones-nota aparece">Elige los puertos que quieras visitar. Cada uno tiene sus propios cupos y puedes combinarlos como prefieras.</p>
+  <p class="opciones-nota aparece">Elige un solo puerto: cada estudiante se inscribe únicamente en uno. Cada puerto tiene sus propios cupos.</p>
 </section>
+</div>
 
 <section id="mi-cupo" class="mi-cupo" hidden aria-live="polite"></section>
 
@@ -91,35 +93,43 @@
     </section>
 
     <section class="inscripcion aparece" id="inscripcion" aria-labelledby="t-insc">
+      <div class="insc-cab">
+      <div class="insc-tit">
       <h2 id="t-insc">Inscripción</h2>
       <div id="estado-insc" class="estado-insc" aria-live="polite"></div>
       <div id="demo-aviso" class="demo" hidden>Vista previa: esta web aún no está conectada a la base de datos. Lo que escribas aquí no se guarda.</div>
-
+      </div>
+      <div class="insc-ig">
       <h3>1. Sigue la página del programa</h3>
       <p>Para aspirar a un cupo, sigue la cuenta de Instagram de Negocios Internacionales UNAD y vuelve a esta página.</p>
       <div class="fila-botones">
         <a id="btn-ig" class="btn btn-mag" href="#" target="_blank" rel="noopener noreferrer">Abrir Instagram del programa</a>
         <button type="button" id="btn-ig-ok" class="btn btn-ink" disabled>Ya la sigo, continuar</button>
       </div>
+      </div>
+      </div>
 
       <div id="paso-form" hidden>
-        <h3>2. Elige tus puertos</h3>
-        <p class="nota">Elige los puertos que quieras visitar. Cada uno tiene sus propios cupos y puedes combinarlos como prefieras.</p>
-        <div id="listas" class="listas"></div>
+        <div class="paso-puerto">
+        <h3>2. Elige tu puerto</h3>
+        <p class="nota">Solo puedes inscribirte en un puerto. Si después quieres cambiar, primero libera tu cupo desde el enlace que te llega al correo.</p>
+        <div id="listas" class="listas" role="radiogroup" aria-label="Puerto de la gira"></div>
+        </div>
 
+        <div class="paso-datos">
         <h3>3. Tus datos</h3>
         <form id="form" novalidate autocomplete="on">
-          <label>Nombre completo
+          <label class="ancho">Nombre completo
             <input name="nombre" type="text" autocomplete="name" required minlength="5" placeholder="Como aparece en tu documento">
           </label>
           <label>Cédula
             <input name="cedula" type="text" inputmode="numeric" autocomplete="off" required pattern="[0-9 .]{5,14}" placeholder="Solo números">
           </label>
-          <label>Correo institucional
-            <input name="correo" type="email" autocomplete="email" required placeholder="nombre.apellido@unad.edu.co">
-          </label>
           <label>Celular de WhatsApp
             <input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required placeholder="3001234567">
+          </label>
+          <label class="ancho">Correo institucional
+            <input name="correo" type="email" autocomplete="email" required placeholder="nombre.apellido@unad.edu.co">
           </label>
           <label>Semestre o cohorte
             <input name="cohorte" type="text" required placeholder="Por ejemplo: 7.º semestre">
@@ -128,11 +138,11 @@
             <select name="zona" required><option value="">Elige tu zona</option></select>
           </label>
 
-          <details class="legal">
+          <details class="legal ancho">
             <summary>Leer la autorización de tratamiento de datos personales</summary>
             <div class="legal-texto">
               <p><strong>Autorización para el tratamiento de datos personales</strong></p>
-              <p>Al marcar la casilla de aceptación y enviar este formulario, autorizo de manera previa, expresa e informada al programa de Negocios Internacionales de la Universidad Nacional Abierta y a Distancia (UNAD), en calidad de responsable del tratamiento, a recolectar, almacenar, usar y consultar mis datos personales (nombre completo, cédula, correo institucional, celular, semestre o cohorte, zona UNAD y opción de gira elegida).</p>
+              <p>Al marcar la casilla de aceptación y enviar este formulario, autorizo de manera previa, expresa e informada al programa de Negocios Internacionales de la Universidad Nacional Abierta y a Distancia (UNAD), en calidad de responsable del tratamiento, a recolectar, almacenar, usar y consultar mis datos personales (nombre completo, cédula, correo institucional, celular, semestre o cohorte, zona UNAD y puerto elegido).</p>
               <p><strong>Finalidades:</strong> gestionar mi inscripción y los cupos de la Gira Académica de Puertos del Caribe Colombiano 2027 y la visita a la Aduana de Ipiales, administrar la lista de espera, enviarme confirmaciones y avisos por correo y WhatsApp, y generar los reportes internos del programa.</p>
               <p><strong>Tratamiento por terceros:</strong> mis datos se almacenan en servicios de Google, cuyos servidores pueden estar fuera de Colombia. No se venderán ni se compartirán con terceros ajenos a la gira, salvo obligación legal.</p>
               <p><strong>Carácter facultativo:</strong> entiendo que entregar mis datos es voluntario, pero sin ellos no es posible inscribirme.</p>
@@ -140,11 +150,12 @@
               <p><strong>Conservación:</strong> los datos se conservarán mientras dure la gira y los trámites posteriores, y luego se eliminarán o anonimizarán.</p>
             </div>
           </details>
-          <label class="casilla"><input type="checkbox" name="datos" required> He leído y acepto el tratamiento de mis datos personales.</label>
+          <label class="casilla ancho"><input type="checkbox" name="datos" required> He leído y acepto el tratamiento de mis datos personales.</label>
 
-          <p id="error-form" class="error" role="alert" hidden></p>
-          <button type="submit" id="enviar" class="btn btn-mag btn-grande">Inscribirme</button>
+          <p id="error-form" class="error ancho" role="alert" hidden></p>
+          <button type="submit" id="enviar" class="btn btn-mag btn-grande ancho">Inscribirme</button>
         </form>
+        </div>
       </div>
       <div id="resultados" class="resultados" aria-live="polite"></div>
     </section>
