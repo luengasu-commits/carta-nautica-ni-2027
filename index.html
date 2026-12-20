@@ -12,57 +12,73 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Carta NI 2027">
 <link rel="stylesheet" href="estilos.css">
-<script>if (/[?&]t=/.test(location.search)) document.documentElement.classList.add("modo-cupo");</script>
+<script>(function(d){d.classList.add("js");if(/[?&]t=/.test(location.search))d.classList.add("modo-cupo");})(document.documentElement);</script>
 </head>
 <body>
+<div class="intro" id="intro" aria-hidden="true">
+  <h2 class="intro-titulo" id="intro-titulo"></h2>
+  <div class="intro-marco">
+    <img src="foto-brisa.jpg" alt="" style="--i:0"><img src="foto-santa-marta.jpg" alt="" style="--i:1"><img src="foto-barranquilla.jpg" alt="" style="--i:2">
+    <img src="foto-sprc.jpg" alt="" style="--i:3"><img src="foto-contecar.jpg" alt="" style="--i:4"><img src="foto-ipiales.jpg" alt="" style="--i:5">
+    <i class="intro-flecha"></i><i class="intro-onda o1"></i><i class="intro-onda o2"></i><i class="intro-onda o3"></i>
+  </div>
+  <div class="intro-horizonte"></div>
+  <button type="button" class="intro-saltar" id="intro-saltar">Saltar</button>
+</div>
 <a class="saltar" href="#inscripcion">Ir a la inscripción</a>
 
 <div class="barra">
-  <a class="barra-marca" href="./">Carta náutica NI 2027</a>
-  <a id="exportar" class="barra-btn" href="#" target="_blank" rel="noopener noreferrer" title="Descarga un Excel con todos los inscritos. Pide iniciar sesión con la cuenta administradora.">Exportar Excel</a>
+  <a class="barra-marca" href="./"><i></i><span><span class="pc">Carta náutica </span>NI 2027</span></a>
+  <nav class="pildora" aria-label="Secciones de la página">
+    <a class="enl" href="#carta">Mapa</a>
+    <a class="enl" href="#t-paradas">Puertos</a>
+    <a class="enl enl-insc" href="#inscripcion">Inscripción</a>
+    <a id="exportar" class="barra-btn" href="#" target="_blank" rel="noopener noreferrer" title="Descarga un Excel con todos los inscritos. Pide iniciar sesión con la cuenta administradora.">Exportar Excel</a>
+  </nav>
 </div>
 
 <header class="portada">
-  <div class="marca">
-    <svg class="rosa-mini" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17" fill="none" stroke="currentColor" stroke-width="1"/><path d="M0 -18 L3.2 0 L0 18 L-3.2 0Z M-18 0 L0 -3.2 L18 0 L0 3.2Z" fill="currentColor" opacity=".9"/><path d="M0 -18 L3.2 0 L-3.2 0Z" fill="#E07B1A"/></svg>
-    <span>Negocios Internacionales UNAD</span>
-  </div>
-  <h1>Carta náutica NI 2027</h1>
-  <p class="lead">Una carta náutica dibuja la ruta que sigue un barco. Esta dibuja la nuestra: una gira académica en agosto de 2027 para ver de cerca cómo se mueve el comercio exterior, desde la frontera de Ipiales hasta los puertos del Caribe colombiano.</p>
+  <p class="etiqueta etq">Negocios Internacionales UNAD · 2027</p>
+  <h1 aria-label="Gira académica a los puertos del Caribe colombiano">
+    <span class="rev" aria-hidden="true"><span style="--i:0">Gira académica</span></span>
+    <span class="rev" aria-hidden="true"><span style="--i:1">a los puertos del</span></span>
+    <span class="rev" aria-hidden="true"><span style="--i:2">Caribe colombiano.</span></span>
+  </h1>
+  <p class="lead gris">Una carta náutica dibuja la ruta que sigue un barco. Esta dibuja la nuestra: una gira académica para ver de cerca cómo se mueve el comercio exterior, desde la frontera de Ipiales hasta los puertos del Caribe.</p>
   <p class="sub">Aquí recorres el mapa, lees qué se visita cada día y reservas tu cupo. Los cupos son limitados y se asignan por orden de inscripción.</p>
   <div class="portada-acciones">
     <a class="btn btn-mag" href="#inscripcion">Ir a la inscripción</a>
-    <span class="plazo">Inscripción del 1 al 30 de junio de 2027</span>
+    <span class="plazo etq">Inscripción del 1 al 30 de junio de 2027</span>
   </div>
 </header>
 
 <section class="opciones" aria-labelledby="t-opciones">
   <h2 id="t-opciones" class="solo-lectores">Opciones de la gira</h2>
   <ul id="opciones" class="opciones-lista"></ul>
-  <p class="opciones-nota">Elige los puertos que quieras visitar. Cada uno tiene sus propios cupos y puedes combinarlos como prefieras.</p>
+  <p class="opciones-nota aparece">Elige los puertos que quieras visitar. Cada uno tiene sus propios cupos y puedes combinarlos como prefieras.</p>
 </section>
 
 <section id="mi-cupo" class="mi-cupo" hidden aria-live="polite"></section>
 
-<main class="cuerpo">
+<main class="cuerpo" id="mapa-seccion">
   <section class="ruta" aria-labelledby="t-ruta">
     <h2 id="t-ruta" class="solo-lectores">La ruta de la gira</h2>
     <div class="carta" id="carta">
       <svg id="mapa" class="capa" preserveAspectRatio="none" aria-hidden="true"></svg>
       <svg id="rotulos" class="capa capa-sobre" aria-label="Mapa de la ruta de la gira"></svg>
     </div>
-    <p class="ayuda-mapa">Toca una parada en el mapa o en la lista.</p>
+    <p class="ayuda-mapa aparece">Toca una parada en el mapa o en la lista.</p>
   </section>
 
   <div class="columna">
-    <section class="lista-paradas" aria-labelledby="t-paradas">
+    <section class="lista-paradas aparece" aria-labelledby="t-paradas">
       <h2 id="t-paradas">Las paradas</h2>
       <ol class="paradas" id="paradas" aria-label="Paradas de la gira"></ol>
     </section>
 
     <article class="ficha" id="ficha" aria-live="polite"></article>
 
-    <section class="costos" aria-labelledby="t-costos">
+    <section class="costos aparece" aria-labelledby="t-costos">
       <h2 id="t-costos">Antes de inscribirte</h2>
       <ul>
         <li>Encuentro a las <strong>7:00 a. m.</strong> en la sede UNAD de cada ciudad.</li>
@@ -73,7 +89,7 @@
       </ul>
     </section>
 
-    <section class="inscripcion" id="inscripcion" aria-labelledby="t-insc">
+    <section class="inscripcion aparece" id="inscripcion" aria-labelledby="t-insc">
       <h2 id="t-insc">Inscripción</h2>
       <div id="estado-insc" class="estado-insc" aria-live="polite"></div>
       <div id="demo-aviso" class="demo" hidden>Vista previa: esta web aún no está conectada a la base de datos. Lo que escribas aquí no se guarda.</div>

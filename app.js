@@ -196,10 +196,11 @@
   function renderFicha() {
     var s = STOPS[sel], el = $('#ficha');
     el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra');
+    function m(i, html, cl) { return '<div class="rev' + (cl ? ' ' + cl : '') + '"><span style="--i:' + i + '">' + html + '</span></div>'; }
     el.innerHTML = (s.foto ? '<figure><div class="foto"><img alt="' + esc(s.titulo + ', ' + s.ciudad) + '" src="' + esc(s.foto) + '" decoding="async"' + (s.enfoque ? ' style="object-position:' + esc(s.enfoque) + '"' : '') + '></div></figure>' : '') +
-      '<div class="texto"><p class="fecha">' + esc(s.fecha) + '</p><h2>' + esc(s.titulo) + '</h2><p class="ciudad">' + esc(s.ciudad) + '</p>' +
-      '<p>' + esc(s.desc) + '</p><dl><dt>Encuentro</dt><dd>7:00 a. m., ' + esc(s.encuentro) + '</dd><dt>Bus UNAD</dt><dd>Unos $65.000 por visita</dd>' +
-      '<dt>Hotel y almuerzo</dt><dd>Por cuenta de cada estudiante</dd></dl></div>';
+      '<div class="texto">' + m(0, '<span class="fecha">' + esc(s.fecha) + '</span>', 'fecha-m') + '<h2 class="rev"><span style="--i:1">' + esc(s.titulo) + '</span></h2>' +
+      '<p class="ciudad rev"><span style="--i:2">' + esc(s.ciudad) + '</span></p>' + '<p class="rev"><span style="--i:3">' + esc(s.desc) + '</span></p>' +
+      m(4, '<dl><dt>Encuentro</dt><dd>7:00 a. m., ' + esc(s.encuentro) + '</dd><dt>Bus UNAD</dt><dd>Unos $65.000 por visita</dd><dt>Hotel y almuerzo</dt><dd>Por cuenta de cada estudiante</dd></dl>') + '</div>';
     var img = $('img', el);
     if (img) img.addEventListener('error', function () { var f = $('figure', el); if (f) f.remove(); });
   }
@@ -223,9 +224,9 @@
 
   /* ───────── Portada: las tres opciones ───────── */
   (function () {
-    $('#opciones').innerHTML = Object.keys(C.LISTAS).map(function (k) {
+    $('#opciones').innerHTML = Object.keys(C.LISTAS).map(function (k, n) {
       var L = C.LISTAS[k];
-      return '<li class="op-card"><h3>' + esc(L.nombre) + '</h3><p class="op-fecha">' + esc(L.fechas) + '</p><p class="op-desc">' + esc(L.ciudad || '') + '</p><p class="op-cupos">' + L.cupos + ' cupos</p></li>';
+      return '<li class="op-card aparece" style="--i:' + (n % 3) + '"><h3>' + esc(L.nombre) + '</h3><p class="op-desc">' + esc(L.ciudad || '') + '</p><div class="pies"><span class="pil fecha-pil">' + esc(L.fechas) + '</span><span class="pil">' + L.cupos + ' cupos</span></div></li>';
     }).join('');
   })();
 
@@ -401,10 +402,53 @@
   if (C.SHEET_ID) exp.href = 'https://docs.google.com/spreadsheets/d/' + C.SHEET_ID + '/export?format=xlsx&authuser=' + encodeURIComponent(C.SOPORTE);
   else exp.addEventListener('click', function (e) { e.preventDefault(); exp.textContent = 'Falta el ID de la hoja'; });
 
+
+  /* ───────── Introducción de 5 segundos, apariciones al bajar y escala del mapa ───────── */
+  (function () {
+    var html = document.documentElement, el = $('#intro');
+    function listo() { html.classList.add('listo'); }
+    var visto = leerSesion('ni27intro') === '1';
+    if (!el) { listo(); return; }
+    if (reduce || visto || /[?&]t=/.test(location.search)) { el.remove(); listo(); return; }
+    var n = 0, lineas = ['Carta náutica', 'Negocios', 'Internacionales', '2027'];
+    $('#intro-titulo').innerHTML = lineas.map(function (t, k) {
+      var w = t.split(' ').map(function (p) { return '<span style="display:inline-block">' + p.split('').map(function (ch) { return '<span class="l" style="--i:' + (n++) + '">' + esc(ch) + '</span>'; }).join('') + '</span>'; }).join(' ');
+      return '<span class="intro-linea">' + w + (k === lineas.length - 1 ? '<i class="intro-punto"></i>' : '') + '</span>';
+    }).join('');
+    html.classList.add('con-intro');
+    var tListo, tFin;
+    function fin() { clearTimeout(tListo); clearTimeout(tFin); el.remove(); html.classList.remove('con-intro'); guardarSesion('ni27intro', '1'); listo(); }
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('corre', 'sale'); }); });
+    tListo = setTimeout(listo, 4500); tFin = setTimeout(fin, 5100);
+    el.addEventListener('click', function () { clearTimeout(tListo); clearTimeout(tFin); el.classList.remove('sale'); el.classList.add('sale-ya'); listo(); setTimeout(fin, 480); });
+  })();
+
+  (function () {
+    var els = [].slice.call(document.querySelectorAll('.aparece, .gris'));
+    if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('visto'); }); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } });
+    }, { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+    els.forEach(function (e) { io.observe(e); });
+  })();
+
+  (function () {
+    var cartaEl = $('#carta'), espera = false;
+    function escala() {
+      espera = false;
+      var r = cartaEl.getBoundingClientRect(), vh = window.innerHeight || 800;
+      var p = Math.max(0, Math.min(1, (vh - r.top) / (vh * .7)));
+      cartaEl.style.setProperty('--esc', (0.9 + 0.1 * p).toFixed(3));
+    }
+    window.addEventListener('scroll', function () { if (!espera) { espera = true; requestAnimationFrame(escala); } }, { passive: true });
+    window.addEventListener('resize', escala);
+    escala();
+  })();
+
   medir();
   if (window.ResizeObserver) new ResizeObserver(function () { medir(); render(); }).observe(carta); else window.addEventListener('resize', function () { medir(); render(); });
   renderFicha(); renderLista(); render();
-  setTimeout(function () { seleccionar(1, 1800); }, reduce ? 0 : 500);
+  setTimeout(function () { seleccionar(1, 1800); }, reduce ? 0 : (document.documentElement.classList.contains('con-intro') ? 4700 : 500));
   pintarListas(); cargarEstado();
   var t = new URLSearchParams(location.search).get('t');
   if (t) abrirMiCupo(t);
