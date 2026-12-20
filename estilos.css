@@ -271,3 +271,24 @@ label.casilla input { width: 24px; height: 24px; margin-top: 1px; flex: none; ac
 @keyframes entra { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 #paso-form:not([hidden]) { animation: entra .7s var(--ease) both; }
 .ficha.entra { animation: none; }
+
+/* En pantallas anchas: mapa, paradas y foto en una sola línea. El celular queda igual. */
+@media (min-width: 1000px) {
+  .cuerpo { grid-template-columns: minmax(300px, 4.6fr) minmax(240px, 3.4fr) minmax(300px, 4.6fr); }
+  .ruta { position: static; }
+  .columna { display: contents; }
+  .costos { grid-column: 1 / -1; }
+  .inscripcion { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: 860px; }
+  .lista-paradas { padding: 18px 12px 12px; }
+  .lista-paradas h2 { font-size: 1.35rem; padding-bottom: 10px; }
+  .paradas { gap: 4px; }
+  .paradas button { grid-template-columns: 1fr; gap: 0; padding: 9px 20px; min-height: 0; }
+  .paradas .n { font-size: 1rem; }
+  .ficha .foto { aspect-ratio: 16 / 10; }
+  .ficha .texto { padding: 16px 14px 10px; }
+  .ficha .fecha { margin-bottom: 10px; }
+  .ficha h2 { font-size: 1.9rem; }
+  .ficha .ciudad { margin: 2px 0 10px; }
+  .ficha .texto > p.rev { font-size: 15px; line-height: 1.45; margin-bottom: .4em; }
+  .ficha dl { font-size: 14px; gap: 3px 12px; margin-top: 8px; }
+}

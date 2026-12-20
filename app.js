@@ -296,7 +296,7 @@
       var dias = Math.max(1, Math.ceil((new Date(C.APERTURA) - new Date()) / 864e5));
       box.textContent = 'La inscripción abre el 1 de junio de 2027. Faltan ' + dias + ' días.';
     } else if (f === 'CERRADA') box.textContent = 'La inscripción cerró el 30 de junio de 2027.';
-    else box.textContent = 'Inscripciones abiertas hasta el 30 de junio de 2027. Los cupos se asignan por orden de llegada, y quien llega después queda en cola.';
+    else box.textContent = 'Inscripciones abiertas desde el 1 hasta el 30 de junio de 2027. Los cupos se asignan por orden de llegada, y quien llega después queda en cola.';
     $('#paso-form').hidden = !(f === 'ABIERTA' && st.igOk);
     pintarListas();
   }
