@@ -2,7 +2,7 @@
   'use strict';
   var C = window.APP_CONFIG, STOPS = window.PARADAS, G = window.GEO, RUTA = window.RUTA;
   var K = 60, LON0 = -79.2, LAT0 = 12.8; // píxeles de la carta por grado, y origen
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = false; // la web mantiene sus animaciones aunque el teléfono tenga activado «reducir movimiento»
   var NS = 'http://www.w3.org/2000/svg';
 
   function $(s, el) { return (el || document).querySelector(s); }
@@ -407,7 +407,7 @@
   (function () {
     var html = document.documentElement, el = $('#intro');
     function listo() { html.classList.add('listo'); }
-    var visto = leerSesion('ni27intro') === '1';
+    var visto = leerSesion('ni27intro') === '1' && !/[?&]intro=1/.test(location.search);
     if (!el) { listo(); return; }
     if (reduce || visto || /[?&]t=/.test(location.search)) { el.remove(); listo(); return; }
     var n = 0, lineas = ['Carta náutica', 'Negocios', 'Internacionales', '2027'];
